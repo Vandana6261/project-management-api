@@ -92,7 +92,8 @@ export const registerUser = async (req, res) => {
     success: true,
     message: "User created successfully",
     username: newUser.username,
-    email: newUser.email
+    email: newUser.email,
+    userId: newUser.userId,
   });
 };
 
@@ -117,7 +118,8 @@ export const login = async (req, res) => {
     success: true,
     message: "User Logged in successfully",
     username: user.username,
-    email: user.email
+    email: user.email,
+    userId: user.id,
   });
 };
 
@@ -130,7 +132,7 @@ export const me = async (req, res) => {
   const userId = req.user.userId;
   const user = await getUserByID(userId);
   if (!user) throw new AppError("User not found", 404);
-  return res.status(200).json({ success: true, username: user.username, email: user.email })
+  return res.status(200).json({ success: true, username: user.username, email: user.email, userId: user.id })
 }
 
 export const logout = async (req, res) => {
