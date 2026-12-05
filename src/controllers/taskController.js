@@ -38,8 +38,17 @@ export const createTask = async (req, res) => {
 
 export const getAssignedTask = async (req, res) => {
   const userId = req.user.userId;
-  const userTasks = await getAssignedTaskService(userId);
-  return res.status(200).json({success: true, data: userTasks});
+  const projectId = req.query.projectId;
+
+  if (projectId) {
+    const isProjectExist = await projectExists("", projectId);
+    if (!isProjectExist) {
+      throw new AppError("Project doesn't exist with this ID", 404);
+    }
+  }
+
+  const userTasks = await getAssignedTaskService(userId, projectId);
+  return res.status(200).json({ success: true, data: userTasks });
 };
 
 export const getTaskById = async (req, res) => {
