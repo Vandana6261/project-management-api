@@ -77,31 +77,59 @@ export const projectExists = async (name = "", projectId = "") => {
   }
 };
 
-export const getAllProjectService = async (userId) => {
-  const projects = await prisma.projectMember.findMany({
-    where: {
-      userId: userId,
-    },
-    select: {
-      projectId: true,
-      role: true,
-      joinedAt: true,
-      project: {
-        select: {
-          id: true,
-          name: true,
-          description: true,
-          status: true,
-          priority: true,
-          startDate: true,
-          dueDate: true,
+export const getAllProjectService = async (userId, page, limit) => {
+  const skip = (page - 1) * limit;
+
+  const [projects, totalProjects] = await Promise.all([
+    prisma.projectMember.findMany({
+      where: {
+        userId,
+      },
+      skip,
+      take: limit,
+      orderBy: {
+        joinedAt: "desc",
+      },
+      select: {
+        projectId: true,
+        role: true,
+        joinedAt: true,
+        project: {
+          select: {
+            id: true,
+            name: true,
+            description: true,
+            status: true,
+            priority: true,
+            startDate: true,
+            dueDate: true,
+          },
         },
       },
-    },
-  });
+    }),
 
-  return projects;
+    prisma.projectMember.count({
+      where: {
+        userId,
+      },
+    }),
+  ]);
+
+  const totalPages = Math.ceil(totalProjects / limit);
+
+  return {
+    projects,
+    pagination: {
+      currentPage: page,
+      limit,
+      totalProjects,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    },
+  };
 };
+
 
 export const addMemberService = async (email, role, projectId, userId) => {
   try {

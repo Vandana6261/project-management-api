@@ -29,7 +29,12 @@ export const createProject = async (req, res) => {
 
 
 export const getAllProject = async (req, res) => {
-  const project = await getAllProjectService(req.user.userId);
+  const parsedPage = parseInt(req.query.page, 10);
+  const parsedLimit = parseInt(req.query.limit, 10);
+  const page = Number.isNaN(parsedPage) || parsedPage < 1 ? 1 : parsedPage;
+  const limit = Number.isNaN(parsedLimit) || parsedLimit < 1 ? 10 : Math.min(parsedLimit, 100);
+
+  const project = await getAllProjectService(req.user.userId, page, limit);
   return res.status(200).json({success: true, project});
 }
 
