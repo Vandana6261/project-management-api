@@ -7,6 +7,7 @@ import taskRoute from "./routes/taskRoute.js"
 import { errorMiddleware } from "./middlewares/errorMiddleware.js";
 import helmet from "helmet";
 import { botDetector } from "./middlewares/botDetector.js";
+import router from "./routes/index.js";
 
 
 const app = express();
@@ -30,10 +31,7 @@ app.use((req, res, next) => {
 
 
 
-app.use("/api/auth", authRoute);
-app.use("/api/project", projectRoute);
-app.use("/api/project/task", taskRoute);
-
+app.use("/api", router)
 
 app.use(errorMiddleware)
 
