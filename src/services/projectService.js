@@ -25,6 +25,11 @@ export const createProjectService = async (userId, data) => {
           priority,
           startDate: startDate ? new Date(startDate) : null,
           dueDate: finalDueDate,
+          createdBy: {
+            connect: {
+              id: userId
+            }
+          }
         },
       });
 
@@ -56,7 +61,17 @@ export const createProjectService = async (userId, data) => {
   }
 };
 
-export const projectExists = async (name = "", projectId = "") => {
+export const projectExists = async (userId, name = "", projectId = "") => {
+  if(userId && name) { 
+    const existingProject = await prisma.project.findUnique({ 
+      where: { 
+        createdById_name: { createdById: userId, name: name } 
+      } 
+    });
+
+    return existingProject; 
+  }
+
   if (name) {
     const existingProject = await prisma.project.findUnique({
       where: {

@@ -20,22 +20,28 @@ model User {
 
   projects      ProjectMember[]
   taskAssignments TaskAssignment[]
+  createdProjects Project[] 
 }
 
 model Project {
   id          String          @id @default(cuid())
-  name        String          @unique
+  name        String
   description String?
   status      ProjectStatus   @default(PLANNING)
   priority    ProjectPriority @default(MEDIUM)
   startDate   DateTime?
   dueDate     DateTime?
 
+  createdById String
+  createdBy   User            @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
   members     ProjectMember[]
   tasks       Task[]
+
+  @@unique([createdById, name])
 }
 
 model ProjectMember {

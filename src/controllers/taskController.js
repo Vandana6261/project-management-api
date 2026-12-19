@@ -19,7 +19,7 @@ export const createTask = async (req, res) => {
 
   const projectId = taskData.projectId;
 
-  const isProjectNameExist = await projectExists("", taskData.projectId);
+  const isProjectNameExist = await projectExists("", "", taskData.projectId);
   if (!isProjectNameExist)
     throw new AppError("Project doesn't exist with this name", 409);
 

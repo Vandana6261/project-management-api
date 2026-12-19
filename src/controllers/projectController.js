@@ -19,7 +19,7 @@ export const createProject = async (req, res) => {
     });
   }
 
-  const isProjectNameExist = await projectExists(validationResult.data.name);
+  const isProjectNameExist = await projectExists(userId, validationResult.data.name);
   if(isProjectNameExist) throw new AppError("Project already exist with this name, project name should be unique", 409);
 
   const result = await createProjectService(userId, validationResult.data);
@@ -51,7 +51,7 @@ export const addMember = async (req, res) => {
 
   const userId = user.id;
 
-  const isProject = await projectExists("", projectId);
+  const isProject = await projectExists("", "", projectId);
   if(!isProject) throw new AppError("This project doesn't exists in db");
 
   const isMemberAdded = await addMemberService(email, role, projectId, userId);
@@ -63,7 +63,7 @@ export const addMember = async (req, res) => {
 export const getProjectMember = async (req, res) => {
   const { projectId } = req.params;
 
-  const isProjectNameExist = await projectExists("", projectId);
+  const isProjectNameExist = await projectExists("", "", projectId);
   if(!isProjectNameExist) throw new AppError("Project doesn't exist with this name", 409);
 
   const members = await getProjectMemberService(projectId);
